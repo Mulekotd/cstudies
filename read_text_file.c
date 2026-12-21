@@ -1,7 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-int getFileLines(FILE *fp) {
+int countFileLines(FILE *fp) {
     int c, count = 0;
     int lastCharacter = '\n';
 
@@ -23,7 +23,7 @@ int getFileLines(FILE *fp) {
     return count;
 }
 
-int getCurrLineSize(FILE *fp) {
+int countCurrentLineCharacters(FILE *fp) {
     int c, count = 0;
 
     for (;;) {
@@ -38,28 +38,30 @@ int getCurrLineSize(FILE *fp) {
     return count;
 }
 
-char** getStringsFromFile(FILE *fp, int lines) {
-    char **s = malloc(lines * sizeof(char*));
+char **readFileLines(FILE *fp, int lineCount) {
+    char **lines = malloc(lineCount * sizeof(char *));
 
-    for (int i = 0; i < lines; i++) {
+    for (int i = 0; i < lineCount; i++) {
         long position = ftell(fp);
-        int j, c, size = getCurrLineSize(fp);
+        int c, j;
+        int lineLength = countCurrentLineCharacters(fp);
+
         fseek(fp, position, SEEK_SET);
 
-        char *line = malloc((size + 1) * sizeof(char));
-    
+        char *str = malloc((lineLength + 1) * sizeof(char));
+
         for (j = 0; (c = fgetc(fp)) != EOF; j++) {
             if (c == '\n')
                 break;
 
-            line[j] = c;
+            str[j] = c;
         }
 
-        line[j] = '\0';
-        s[i] = line;
+        str[j] = '\0';
+        lines[i] = str;
     }
 
-    return s;
+    return lines;
 }
 
 int main(int argc, char **argv) {
@@ -76,8 +78,8 @@ int main(int argc, char **argv) {
         return EXIT_FAILURE;
     }
 
-    int lines = getFileLines(fp);
-    char **s = getStringsFromFile(fp, lines);
+    int lines = countFileLines(fp);
+    char **s = readFileLines(fp, lines);
 
     if (lines > 0 && s == NULL) {
         puts("Memory allocation failed");
