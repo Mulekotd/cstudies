@@ -66,39 +66,43 @@ char **readFileLines(FILE *fp, int lineCount) {
 
 int main(int argc, char **argv) {
     if (argc < 2) {
-        puts("File path not indicated");
+        puts("Caminho do arquivo não foi indicado");
         return EXIT_FAILURE;
     }
 
-    char *fname = argv[1];
-    FILE *fp = fopen(fname, "r");
+    // Parâmetros
+    char *fileName = argv[1];
+
+    // Abre arquivo
+    FILE *fp = fopen(fileName, "r");
 
     if (!fp) {
-        perror("File opening failed");
+        perror("Falha na abertura do arquivo");
         return EXIT_FAILURE;
     }
 
-    int lines = countFileLines(fp);
-    char **s = readFileLines(fp, lines);
+    int lineCount = countFileLines(fp);
+    char **lines = readFileLines(fp, lineCount);
 
-    if (lines > 0 && s == NULL) {
-        puts("Memory allocation failed");
+    if (lineCount > 0 && lines == NULL) {
+        puts("Falha na alocação de memória");
         fclose(fp);
         return EXIT_FAILURE;
     }
 
-    for (int i = 0; i < lines; i++)
-        puts(s[i]);
+    for (int i = 0; i < lineCount; i++)
+        puts(lines[i]);
 
     if (ferror(fp))
-        puts("I/O error when reading");
+        puts("Ocorreu um erro de E/S durante a leitura do arquivo");
     else if (feof(fp))
-        puts("End of file is reached successfully");
+        puts("Fim do arquivo alcançado com sucesso");
 
-    for (int i = 0; i < lines; i++)
-        free(s[i]);
+    for (int i = 0; i < lineCount; i++)
+        free(lines[i]);
 
-    free(s);
+    // Libera memória 
+    free(lines);
     fclose(fp);
 
     return EXIT_SUCCESS;
