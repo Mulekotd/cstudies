@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "algorithms/heap.h"
+#include "algorithms/heapsort.h"
 
 // Obtém o tamanho de um arquivo binário
 long getFileSize(FILE *fp) {
@@ -52,7 +52,7 @@ int main(int argc, char **argv) {
         printf("Buffer[%d] : %d\n", i, buffer[i]);
 
     // Ordena o buffer
-    heapsort(buffer, n);
+    heapsort(buffer, n, HEAP_MAX);
 
     puts("\n=== Depois de Ordenar ===");
     for (int i = 0; i < n; i++)
